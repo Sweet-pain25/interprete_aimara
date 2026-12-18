@@ -1,0 +1,26 @@
+# Clasificar notas con jisa / janiwa jisa / janiwa
+lurawi calificar(jakhu nota) aru {
+    jisa nota >= 18 {
+        kuttaya "Excelente"
+    } janiwa jisa nota >= 14 {
+        kuttaya "Bueno"
+    } janiwa jisa nota >= 11 {
+        kuttaya "Aprobado"
+    } janiwa {
+        kuttaya "Desaprobado"
+    }
+}
+
+jakhu nota = 8
+muyu nota <= 20 {
+    qillqa("Nota", nota, "->", calificar(nota))
+    nota += 4
+}
+
+chikata precio = 12.5
+chikata descuento = precio * 0.2
+qillqa("Precio final:", precio - descuento)
+
+jisa nota > 20 && precio < 100 {
+    qillqa("Fin del programa")
+}

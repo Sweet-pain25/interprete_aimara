@@ -1,0 +1,25 @@
+[package]
+name = "compilador_aimara"
+version = "0.2.0"
+edition = "2024"
+default-run = "compilador_aimara"
+description = "Compilador educativo: lenguaje con palabras clave en aimara, traducido a Rust"
+
+[lib]
+name = "aimara"
+path = "src/lib.rs"
+
+[[bin]]
+name = "compilador_aimara"
+path = "src/main.rs"
+
+[[bin]]
+name = "aimara"
+path = "src/bin/aimara.rs"
+
+[dependencies]
+eframe = "0.38"
+rfd = "0.18"
+
+[profile.dev.package."*"]
+opt-level = 2

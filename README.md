@@ -1,1 +1,0 @@
-# interprete_aimara

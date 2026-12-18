@@ -1,0 +1,14 @@
+# Mi primer programa en aimara
+aru saludo = "Kamisaki!"      # ¿Cómo estás?
+aru nombre = "Juana"
+jakhu edad = 18
+
+qillqa(saludo)
+qillqa("Sutixa " + nombre)    # Mi nombre es...
+qillqa("Edad:", edad)
+
+jisa edad >= 18 {
+    qillqa("Mayor de edad")
+} janiwa {
+    qillqa("Menor de edad")
+}

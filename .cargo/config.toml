@@ -1,0 +1,5 @@
+# OneDrive marca las carpetas como "solo lectura" y eso rompe la compilación
+# de algunas dependencias (autocfg). Por eso los archivos compilados se guardan
+# fuera de OneDrive.
+[build]
+target-dir = "C:/Users/jakel/rust-target/lenguaje-ashaninka"

@@ -1,0 +1,17 @@
+# Funciones con parámetros y valor de retorno
+lurawi suma(jakhu a, jakhu b) jakhu {
+    kuttaya a + b
+}
+
+lurawi promedio(chikata a, chikata b) chikata {
+    kuttaya (a + b) / 2
+}
+
+lurawi saludar(aru nombre) {
+    qillqa("Kamisaki, " + nombre + "!")
+}
+
+jakhu total = suma(4, 7)
+qillqa("4 + 7 =", total)
+qillqa("Promedio de 5 y 8:", promedio(5, 8))
+saludar("Mamani")

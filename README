@@ -1,0 +1,228 @@
+Compilador Aimara → Rust
+========================
+
+Compilador educativo para el curso de Lenguajes y Compiladores. El
+lenguaje usa palabras clave en aimara y se traduce a código Rust.
+Incluye una ventana de escritorio con tres paneles:
+
+  * izquierda: editor del código aimara (con colores y números de línea)
+  * derecha:   la traducción a Rust, actualizada mientras escribes
+  * abajo:     lo que imprime el programa, o los errores con su línea
+
+Palabras clave
+--------------
+
+  aimara     significado            Rust
+  -------    -------------------    --------
+  jakhu      número entero          i64
+  chikata    número decimal         f64
+  aru        texto                  String
+  lurawi     función                fn
+  kuttaya    retornar               return
+  qillqa     imprimir               println!
+  jisa       si (condición)         if
+  janiwa     sino                   else
+  muyu       mientras (bucle)       while
+
+Operadores: + - * / %   == != < > <= >=   && || !   += -= *= /=
+Comentarios: # hasta el final de la línea
+Textos: "comillas dobles" o 'comillas simples' (escapes \n \t \\ \" \')
+El punto y coma ; al final es opcional.
+
+Ejemplo
+-------
+
+  # Funciones con parámetros y retorno
+  lurawi factorial(jakhu n) jakhu {
+      jisa n <= 1 {
+          kuttaya 1
+      }
+      kuttaya n * factorial(n - 1)
+  }
+
+  jakhu i = 1
+  muyu i <= 5 {
+      qillqa(i, "! =", factorial(i))
+      i += 1
+  }
+
+  aru nombre = "Juana"
+  jisa nombre == "Juana" {
+      qillqa("Kamisaki, " + nombre)
+  } janiwa jisa nombre == "Pedro" {
+      qillqa("Hola Pedro")
+  } janiwa {
+      qillqa("¿Quién eres?")
+  }
+
+Traducción generada:
+
+  fn factorial(mut n: i64) -> i64 {
+      if n <= 1 {
+          return 1;
+      }
+      return n * factorial(n - 1);
+  }
+
+  fn main() {
+      let mut i: i64 = 1;
+      while i <= 5 {
+          println!("{} ! = {}", i, factorial(i));
+          i += 1;
+      }
+      ...
+  }
+
+Reglas del lenguaje
+-------------------
+
+  * Toda variable se declara con su tipo: jakhu x = 5
+  * Un jakhu se convierte solo a chikata (jakhu → f64 con "as f64").
+    Al revés no: jakhu x = 3.5 es un error.
+  * "texto" + cualquier valor une los textos.
+  * Las condiciones de jisa y muyu deben ser comparaciones.
+  * Las funciones (lurawi) se declaran fuera de otros bloques y solo ven
+    sus parámetros y sus propias variables (como en Rust).
+  * Si una función declara tipo de retorno, debe usar kuttaya en todos
+    los caminos posibles.
+  * Las variables pueden tener apóstrofo, como en aimara: jakhu k'ari = 1
+    (en Rust se traduce como k_ari).
+
+Cómo funciona (etapas)
+----------------------
+
+  texto ──► lexer ──► tokens ──► parser ──► AST ──► semántico ──► AST con tipos
+                                                                    │
+                                          ┌─────────────────────────┴───────┐
+                                          ▼                                 ▼
+                                     traductor                          intérprete
+                                   (código Rust)                (salida al instante)
+
+  src/lexer.rs       análisis léxico: tokens con línea y columna
+  src/parser.rs      análisis sintáctico (descendente recursivo, la gramática
+                     está documentada al inicio del archivo)
+  src/ast.rs         estructuras del árbol sintáctico
+  src/semantico.rs   tipos, variables declaradas, ámbitos, funciones
+  src/traductor.rs   AST → código Rust
+  src/interprete.rs  ejecuta el AST (con límites contra bucles infinitos)
+  src/lib.rs         une las etapas: compilar(codigo)
+  src/main.rs        la ventana (egui/eframe)
+  src/resaltado.rs   colores de sintaxis
+  src/rustc.rs       botón "Compilar con rustc"
+  src/bin/aimara.rs  versión de consola
+  ejemplos/          programas de ejemplo (.aym)
+  tests/             pruebas automáticas
+
+La salida que se ve abajo la produce el intérprete, porque compilar con
+rustc en cada tecla sería lento. El botón "Compilar con rustc" compila la
+traducción con el compilador real de Rust, la ejecuta y comprueba que
+imprime exactamente lo mismo que el intérprete.
+
+Requisitos (Windows)
+--------------------
+
+Hay que instalar dos cosas, una sola vez:
+
+  1. Rust 1.85 o más nuevo
+       Descargar e instalar rustup-init.exe desde https://rustup.rs
+       (aceptar las opciones por defecto). Para comprobarlo, en una
+       terminal nueva:
+           rustc --version
+           cargo --version
+
+  2. Herramientas de C++ de Microsoft (el enlazador link.exe)
+       Rust en Windows las necesita para crear los .exe. Sin ellas sale
+       el error:  linker `link.exe` not found
+       Instalar "Build Tools para Visual Studio" desde
+       https://visualstudio.microsoft.com/es/downloads/ (sección
+       "Herramientas para Visual Studio") y marcar la carga de trabajo
+       "Desarrollo para el escritorio con C++" (incluye el Windows SDK).
+       Si Build Tools ya está instalado sin C++, abrir el
+       Visual Studio Installer → Modificar → marcar esa carga de trabajo.
+       Desde PowerShell también se puede hacer así (pide administrador):
+           & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe" modify --installPath "<carpeta de Build Tools>" --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended
+       Después de instalar, cerrar y volver a abrir la terminal.
+
+  Alternativa sin Visual Studio: usar el toolchain GNU de Rust, que
+  trae su propio enlazador:
+      rustup toolchain install stable-x86_64-pc-windows-gnu
+      rustup default stable-x86_64-pc-windows-gnu
+
+La primera compilación descarga y compila todas las dependencias
+(eframe, egui, etc.) y puede tardar varios minutos. Las siguientes son
+rápidas. Hace falta internet la primera vez.
+
+Si el proyecto está dentro de OneDrive
+--------------------------------------
+
+OneDrive marca sus carpetas como "solo lectura" y algunas dependencias
+no compilan ahí (error: "output path is not a writable directory").
+Por eso el archivo .cargo/config.toml guarda los archivos compilados
+fuera de OneDrive:
+
+    [build]
+    target-dir = "C:/Users/jakel/rust-target/lenguaje-ashaninka"
+
+En otra computadora hay que cambiar esa ruta por una carpeta propia
+fuera de OneDrive, o borrar .cargo/config.toml si el proyecto no está
+en OneDrive (entonces se usa la carpeta target/ del proyecto).
+
+Compilar y ejecutar
+-------------------
+
+Todos los comandos se ejecutan en una terminal (PowerShell) abierta en
+la carpeta del proyecto, la que contiene Cargo.toml.
+
+  Abrir la ventana:
+      cargo run
+
+  Abrir la ventana con un archivo:
+      cargo run -- ejemplos/04_factorial.aym
+
+  Versión de consola:
+      cargo run --bin aimara -- ejemplos/02_funciones.aym
+      cargo run --bin aimara -- ejemplos/02_funciones.aym --rust
+      cargo run --bin aimara -- ejemplos/02_funciones.aym --tokens
+      cargo run --bin aimara -- ejemplos/02_funciones.aym --ast
+
+  Ejecutable final (sin consola negra en Windows):
+      cargo build --release
+      → <carpeta de compilación>/release/compilador_aimara.exe
+        (con el .cargo/config.toml de arriba:
+         C:\Users\jakel\rust-target\lenguaje-ashaninka\release\compilador_aimara.exe;
+         sin él: target\release\compilador_aimara.exe)
+      Ese .exe se puede copiar y abrir con doble clic; no necesita Rust.
+      El botón "Compilar con rustc" sí necesita Rust instalado.
+
+  Pruebas (comparan intérprete vs rustc en todos los ejemplos):
+      cargo test
+
+Problemas comunes
+-----------------
+
+  * linker `link.exe` not found
+      Faltan las herramientas de C++ (ver Requisitos, punto 2).
+
+  * output path is not a writable directory
+      El proyecto está en OneDrive; ver "Si el proyecto está dentro de
+      OneDrive".
+
+  * can't find crate for `...` (en una dependencia)
+      Un archivo compilado quedó dañado. Limpiar esa dependencia y
+      volver a compilar, por ejemplo:
+          cargo clean -p displaydoc
+          cargo build
+      Si sigue fallando: cargo clean  y luego  cargo build.
+
+  * "Una directiva de Control de aplicaciones bloqueó este archivo"
+    (os error 4551)
+      Es Smart App Control de Windows, que bloquea programas nuevos sin
+      firma. No es un error del código. Puede afectar a cargo test o al
+      botón "Compilar con rustc".
+
+  * Blocking waiting for file lock
+      Hay otro cargo trabajando (otra terminal o el editor). Esperar a
+      que termine o cerrarlo.
+
+Atajos de la ventana: F5 ejecutar · Ctrl+S guardar · Ctrl+O abrir ·
+Ctrl+N nuevo · Ctrl + / Ctrl - tamaño de letra.

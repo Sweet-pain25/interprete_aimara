@@ -1,0 +1,20 @@
+# Recursión: una función que se llama a sí misma
+lurawi factorial(jakhu n) jakhu {
+    jisa n <= 1 {
+        kuttaya 1
+    }
+    kuttaya n * factorial(n - 1)
+}
+
+lurawi fibonacci(jakhu n) jakhu {
+    jisa n < 2 {
+        kuttaya n
+    }
+    kuttaya fibonacci(n - 1) + fibonacci(n - 2)
+}
+
+jakhu k = 0
+muyu k <= 10 {
+    qillqa(k, "! =", factorial(k), "   fib =", fibonacci(k))
+    k += 1
+}

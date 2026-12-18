@@ -1,0 +1,15 @@
+# Bucle muyu (mientras): tabla de multiplicar del 3
+jakhu i = 1
+muyu i <= 5 {
+    qillqa("3 x", i, "=", 3 * i)
+    i += 1
+}
+
+# Suma de los números del 1 al 100
+jakhu suma = 0
+jakhu n = 1
+muyu n <= 100 {
+    suma = suma + n
+    n += 1
+}
+qillqa("Suma del 1 al 100:", suma)
